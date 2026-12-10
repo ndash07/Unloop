@@ -1,0 +1,9 @@
+# User-requested development defaults. These apply only where this project is
+# trusted and the selected model/reasoning level is available to the account.
+# They do not configure the finished application's runtime model.
+model = "gpt-6.2-astra"
+model_reasoning_effort = "ultra"
+
+[agents]
+default_subagent_model = "gpt-6.2-astra"
+default_subagent_reasoning_effort = "ultra"
