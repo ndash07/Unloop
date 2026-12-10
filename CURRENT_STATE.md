@@ -2,6 +2,16 @@
 
 Updated 10 December 2026 after the rendered-workspace and Supabase implementation.
 
+## Website-link cancellation finder (10 December update)
+
+- Inspect website now accepts pasted/dropped public HTTPS links beyond the three maintained provider adapters. It follows relevant same-site public help links, quotes cancellation passages, preserves one ordered sequence with its source and section heading, and opens a discovered guide or account destination in a new tab.
+- Discovery is bounded to eight pages, three link levels and 24 seconds. It uses English wording and HTML structure, not a connected language model. It does not execute JavaScript, access signed-in pages or follow unrelated help domains. A URL being accepted is not a promise that cancellation guidance exists or can be read.
+- DNS/socket pinning, public-address validation, manual redirect validation, body/time bounds, query removal and account/action-path exclusions protect the arbitrary-URL reader. Existing Adobe/Spotify/Netflix allowlists and separate live/reference source states remain intact.
+- Unknown account amounts, commitment, payment dates, deadlines and fees remain unknown. No lookup changes a subscription. Stopping a lookup or leaving the inspector rejects stale responses.
+- Live API checks retrieved both Adobe sources and discovered Dropbox's cancellation guide and ordered instructions starting at its homepage. These checks do not verify signed-in cancellation, account destination contents, or cloud saving. Automated checks cover discovery, source context, marketing/hidden-text rejection, failed retrieval, crawl bounds and unsafe URLs/DNS/redirects.
+- Final verification: all 33 tests, TypeScript and ESLint passed. The live Dropbox flow was verified in Chrome, with responsive checks at 320, 360 and 420 CSS pixels. Browser testing caught and fixed a same-origin check involving Next's internal hostname. The production build passed using `npm run build -- --webpack`; default Turbopack was blocked by an environment worker-port restriction even when retried outside the sandbox. No extension or real subscription cancellation was tested.
+- The local project config requests GPT-6.2 Astra / Ultra; the current development session's actual model could not be verified or changed. The global config differs, so configuration alone is not evidence of the active model.
+
 ## Implemented
 
 - A rendered Next.js/React dashboard with Overview, Subscriptions, Inspect website, Files & evidence, and Account sections.

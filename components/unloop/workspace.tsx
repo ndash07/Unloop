@@ -48,7 +48,7 @@ const sections = [
     id: "inspector",
     label: "Inspect website",
     title: "Inspect a website",
-    copy: "Find cancellation guidance from the provider’s public sources.",
+    copy: "Drop a link. Find the cancellation page and your next steps.",
     icon: Radar,
   },
   {

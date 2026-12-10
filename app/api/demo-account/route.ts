@@ -13,6 +13,10 @@ export const dynamic = "force-dynamic";
 
 const MAX_REQUEST_BYTES = 2048;
 
+function hostedFixtureUnavailable() {
+  return Response.json({ error: "The fictional SQLite cancellation fixture is local-only. The hosted dashboard sample workspace and website inspector remain available." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+}
+
 function responseHeaders(cookie?: string): Headers {
   const headers = new Headers({
     "Cache-Control": "no-store, private",
@@ -65,6 +69,7 @@ async function readSmallJson(request: Request): Promise<unknown> {
 }
 
 export async function GET(request: Request) {
+  if (process.env.VERCEL) return hostedFixtureUnavailable();
   const { ownerKey, cookie } = identify(request);
   try {
     const account = getDemoStore().account(ownerKey);
@@ -79,6 +84,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (process.env.VERCEL) return hostedFixtureUnavailable();
   if (!isSameOriginRequest(request)) {
     return Response.json(
       { error: "Open Unloop to change the sample subscription." },

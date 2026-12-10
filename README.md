@@ -17,6 +17,12 @@ Open [Unloop locally](http://127.0.0.1:5173/). The dashboard works without envir
 
 The app uses a local Next.js server; starting it does not deploy or upload source. You do not need a database migration to see the dashboard. Press **Ctrl+C** in the terminal to stop the development server.
 
+## Hosting on Vercel
+
+Import this repository into Vercel or run `npx vercel --prod` from the project folder after signing in. The checked-in configuration uses Next.js, Node.js 24 and the verified Webpack build. No environment variables are required for the sample workspace or public cancellation finder. The SQLite sample cancellation endpoint is explicitly disabled on Vercel because a serverless filesystem cannot provide its promised durable state. Supabase remains the intended hosted database and file storage.
+
+When Supabase is ready, add the public environment variables below in Vercel and redeploy. Add the production origin to Supabase's allowed authentication redirect URLs.
+
 ## Connect your Supabase project
 
 The user will create the project. This package does not contain a connected project or credentials.
@@ -50,11 +56,21 @@ Supabase configuration is included at build time. If you change it after buildin
 
 Uploads have file-type and size limits. File access uses short-lived signed URLs. Database and Storage policies enforce ownership; client-side filtering alone is not the access-control boundary. See `supabase/README.md` for the exact schema, limits and verification steps.
 
+## Find cancellation instructions from a website link
+
+Open **Inspect website**, paste or drop a public HTTPS link, and select **Find cancellation steps**. Bare domains such as `dropbox.com` also work. The result shows source passages, any ordered instructions found, and a button to open the guide or an account link explicitly present on the source page. Opening a link does not cancel a subscription. Sign-in and confirmation remain on the provider's website.
+
+After updating this checkout, run `npm ci` if dependencies are not installed, start `npm run dev`, and refresh `http://127.0.0.1:5173/#inspector`. A running development server normally picks up the changes. If the build environment blocks Turbopack's worker port, `npm run build -- --webpack` is a verified alternative production build command.
+
+For unfamiliar sites, the finder reads up to eight public HTML pages, following relevant help, billing, cancellation and policy links within the site's domain and subdomains, to a maximum depth of three and a 24-second overall deadline. It uses English wording and HTML structure to discover and quote evidence; it is not a general AI interpreter or a full-site browser agent. It does not execute website JavaScript, read your browser session, follow unrelated help domains, or guarantee a result on every website. You can paste an external help centre's URL directly. Blocked, unreadable and inconclusive results offer an honest next step rather than fabricated instructions.
+
+Only public HTTPS destinations are fetched. Local/private/reserved IP ranges, mixed public/private DNS answers, unsafe redirects, credential-bearing URLs and action endpoints are rejected. DNS checks are pinned to the connection; requests carry no user cookies. Query strings/fragments are removed, account links start discovery at the public homepage, and response size, redirects, time and simultaneous requests are bounded. The endpoint requires the Node.js runtime. A public deployment should add infrastructure-level rate limits; the in-process concurrency bound is not a distributed quota.
+
 ## Inspect Adobe's public policies
 
 Use **Inspect website** in the dashboard. Adobe retrieves its official UK cancellation guide and subscription terms independently. Spotify and Netflix have additional public-source mappings. Each source shows whether it was retrieved live or is a dated reference fallback.
 
-Public policy cannot establish your personal plan, exact fee, renewal date or billing provider. Those fields stay unknown until account evidence or user-entered details are supplied. The current summaries are maintained adapter content; a general language-model interpretation service is not connected.
+Public policy cannot establish your personal plan, exact fee, renewal date or billing provider. Those fields stay unknown until account evidence or user-entered details are supplied. Adobe, Spotify and Netflix retain their maintained adapters and per-source live/reference labels. Other sites use the bounded discovery described above. A general language-model interpretation service is not connected.
 
 The endpoint is also available directly:
 
@@ -90,6 +106,7 @@ This endpoint does not cancel Adobe, Surreal or any paid subscription. A browser
 | `lib/workspace.ts`, `lib/workspace-types.ts` | Authenticated data and file operations |
 | `supabase/` | Migration, private storage policies and setup instructions |
 | `app/api/inspect/route.ts`, `lib/policy.ts` | Allowlisted public-policy retrieval |
+| `lib/website-inspection.ts`, `lib/cancellation-discovery.ts`, `lib/public-web.ts` | Provider routing, public cancellation discovery and safe HTTPS transport |
 | `app/api/demo-account/route.ts`, `lib/demo-account.ts` | Isolated cancellation fixture |
 | `lib/demo-store.ts` | Local SQLite fixture, separate from the user database |
 | `tests/` | Focused checks |

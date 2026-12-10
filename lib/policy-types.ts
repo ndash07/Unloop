@@ -12,9 +12,9 @@ export type PolicySource = {
 export type PolicyInspection = {
   merchant: string;
   title: string;
-  mode: "live" | "reference";
+  mode: "live" | "reference" | "unavailable";
   checkedAt: string | null;
-  referenceCheckedAt: string;
+  referenceCheckedAt?: string;
   region: "United Kingdom" | "General help guidance";
   summary: string;
   eligibility: "conditional";
@@ -27,4 +27,14 @@ export type PolicyInspection = {
   notices: string[];
   sources: PolicySource[];
   diagnostics: { fetched: boolean; reason?: string };
+  discovery?: {
+    status: "found" | "not_found" | "unavailable";
+    website: string;
+    pages: { url: string; title: string; status: "read" | "unavailable" }[];
+    stepHeading?: string;
+    stepsSourceUrl?: string;
+    accountUrl?: string;
+    supportLinks: { url: string; label: string }[];
+    limited: boolean;
+  };
 };

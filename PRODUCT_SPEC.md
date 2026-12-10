@@ -34,6 +34,8 @@ Default action mode is guided cancellation: the user clicks the controls. Activa
 
 ## Inspection scope
 
+The web dashboard also accepts a pasted or dropped website link and looks for public cancellation guidance. It should lead with a source-supported destination or steps, and disclose when sign-in, JavaScript, an unreadable page or limited discovery prevents a reliable answer. Arbitrary public website input is supported without claiming universal success. This complements the planned extension's signed-in, current-page guidance.
+
 Inspect the current page and relevant linked pricing, billing, terms, refund, cancellation-help and support pages. Read signed-in account details only when available through the user's authorized browser context. Account sign-in remains with the user. Show the inspected pages and source evidence.
 
 "Every detail" means accessible information relevant to the purchase and cancellation. The extension cannot promise access to private merchant records, hidden payment processor systems, undisclosed contractual terms or every page of a website.

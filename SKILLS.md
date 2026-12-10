@@ -47,4 +47,6 @@ Use actual rendered controls and accessible names in fixture tests, inspect the 
 
 ## Scope of these skills
 
+For the website-link finder update, the installed UI/UX Pro Max skill and its quick-reference guidance were read. The local query `loading progress status feedback --domain ux -n 2` returned relevant progress/submit feedback guidance. The pinned Anthropic frontend-design, webapp-testing and element-discovery sources above were read again. Applied changes keep steps and the destination visible, provide a cancellable lookup with an accessible status region, and retain source evidence and explicit failure states. This does not add a new skill installation.
+
 These skills support design and quality checks. They do not configure the language model, provide API credentials, grant website permissions, establish a user's billing terms or make cancellation reliable without implementation and testing.

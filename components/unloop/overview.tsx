@@ -235,7 +235,7 @@ export default function Overview({
         <div>
           <h2>Inspect a website</h2>
           <p>
-            Check a provider’s cancellation policy and see the official sources.
+            Paste a website link to find cancellation guidance and your next steps.
           </p>
         </div>
         <button onClick={onInspect} className="btn secondary">

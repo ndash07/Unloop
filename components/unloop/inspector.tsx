@@ -31,6 +31,8 @@ export default function Inspector({ userId }: { userId: string | null }) {
   const [loadingList, setLoadingList] = useState(!!userId);
   const mount = useRef(true);
   const request = useRef<AbortController | null>(null);
+  const discovery = result?.discovery;
+  const destination = discovery?.accountUrl || result?.sources[0]?.url || discovery?.website;
   useEffect(() => {
     mount.current = true;
     return () => {
@@ -81,15 +83,15 @@ export default function Inspector({ userId }: { userId: string | null }) {
             ? data.error
             : "The lookup failed. Try again.",
         );
-      if (mount.current) setResult(data as PolicyInspection);
+      if (mount.current && request.current === controller && !controller.signal.aborted) setResult(data as PolicyInspection);
     } catch (e) {
-      if (mount.current && !controller.signal.aborted) setError(errorText(e));
+      if (mount.current && request.current === controller && !controller.signal.aborted) setError(errorText(e));
     } finally {
-      if (mount.current) setBusy("");
+      if (mount.current && request.current === controller) setBusy("");
     }
   }
   async function keep() {
-    if (!result || !userId || busy) return;
+    if (!result || result.mode === "unavailable" || !userId || busy) return;
     setBusy("save");
     setError("");
     try {
@@ -128,13 +130,21 @@ export default function Inspector({ userId }: { userId: string | null }) {
           <span className="section-icon blue">
             <Radar size={20} />
           </span>
-          <h2>Public policy lookup</h2>
+          <h2>Find your way to cancel</h2>
         </div>
         <p className="panel-copy">
-          Check official guidance from Adobe, Spotify, or Netflix.
+          Paste or drop a website link. We’ll look for public cancellation instructions and a page you can open to take the next step.
         </p>
-        <form className="lookup" onSubmit={inspect}>
-          <label htmlFor="site">Provider or website</label>
+        <form className="lookup" onSubmit={inspect}
+          onDragOver={(event) => { if (!busy) event.preventDefault(); }}
+          onDrop={(event) => {
+            event.preventDefault();
+            if (busy) return;
+            const value = event.dataTransfer.getData("text/uri-list") || event.dataTransfer.getData("text/plain");
+            const link = value.split(/\r?\n/).find((line) => line.trim() && !line.startsWith("#"));
+            if (link) { setUrl(link.trim().slice(0, 2048)); setError(""); }
+          }}>
+          <label htmlFor="site">Website link</label>
           <div className="lookup-row">
             <div className="input-icon">
               <Globe size={17} />
@@ -143,15 +153,26 @@ export default function Inspector({ userId }: { userId: string | null }) {
                 value={url}
                 maxLength={2048}
                 required
+                disabled={busy === "lookup"}
+                aria-describedby="lookup-help"
+                autoCapitalize="none"
+                spellCheck={false}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="e.g. adobe.com"
+                placeholder="https://… or a website name like adobe.com"
               />
             </div>
             <button className="btn primary" disabled={!!busy}>
-              {busy === "lookup" ? "Inspecting…" : "Inspect website"}
+              {busy === "lookup" ? "Finding guidance…" : "Find cancellation steps"}
             </button>
           </div>
         </form>
+        <p className="helper" id="lookup-help">Public pages only. You sign in and confirm any cancellation on the provider’s website.</p>
+        <div className="lookup-status" role="status" aria-live="polite" aria-atomic="true">
+          {busy === "lookup" ? "Checking public help and policy pages. This can take up to 30 seconds." : result ? result.title : ""}
+        </div>
+        {busy === "lookup" && <button className="text-btn" onClick={() => {
+          request.current?.abort(); request.current = null; setBusy("");
+        }}>Stop lookup</button>}
         {error && (
           <p className="error" role="alert">
             {error}
@@ -164,12 +185,29 @@ export default function Inspector({ userId }: { userId: string | null }) {
           aria-label="Inspection result"
         >
           <div className="result-top">
-            <span className="tag blue">Public policy</span>
+            <span className={"tag " + (discovery && discovery.status !== "found" ? "amber" : "blue")}>
+              {discovery ? discovery.status === "found" ? "Public website evidence" : "More information needed" : "Public policy"}
+            </span>
             <span className="helper">{result.region}</span>
           </div>
           <h2>{result.title}</h2>
           <p>{result.summary}</p>
-          <h3>Official sources</h3>
+          {destination && <div className="actions guidance-action">
+            <a className="btn primary" href={destination} target="_blank" rel="noopener noreferrer">
+              {discovery?.accountUrl ? "Open account page" : result.sources.length ? "Open cancellation guide" : "Open website"}
+              <ExternalLink size={16} aria-hidden="true" />
+            </a>
+            <span className="helper">Opens in a new tab. You stay in control.</span>
+          </div>}
+          {discovery?.accountUrl && <p className="helper">Account link found on the source page. Sign-in may be required; your account has not been checked.</p>}
+          {result.steps.length > 0 && <section className="cancellation-steps" aria-label="Cancellation steps">
+            <h3>{discovery ? "Instructions from the website" : "Cancellation steps"}</h3>
+            {discovery?.stepHeading && <p className="helper">{discovery.stepHeading}</p>}
+            <ol>{result.steps.map((step, index) => <li key={index}>{step}</li>)}</ol>
+            {discovery?.stepsSourceUrl && <a href={discovery.stepsSourceUrl} target="_blank" rel="noopener noreferrer">Read these steps in context <ArrowUpRight size={14} aria-hidden="true" /></a>}
+          </section>}
+          <p className="notice">{result.accessAfterCancellation}</p>
+          {!!result.sources.length && <h3>{discovery ? "What the website says" : "Official sources"}</h3>}
           <div className="source-list">
             {result.sources.map((source) => (
               <div className="source" key={source.url}>
@@ -201,19 +239,28 @@ export default function Inspector({ userId }: { userId: string | null }) {
               </div>
             ))}
           </div>
+          {discovery && <details className="disclosure">
+            <summary>Pages checked ({discovery.pages.length})</summary>
+            <p className="helper">A limited search of public pages on this website and its subdomains. This does not inspect your signed-in account.</p>
+            <ul className="checked-pages">{discovery.pages.map((page, index) => <li key={index}>
+              <a href={page.url} target="_blank" rel="noopener noreferrer">{page.title}</a>
+              <span className={"tag " + (page.status === "read" ? "green" : "amber")}>{page.status === "read" ? "Read" : "Could not read"}</span>
+            </li>)}</ul>
+            {discovery.limited && <p className="helper">The page or time limit was reached. You can try a more specific help-article link.</p>}
+          </details>}
+          {discovery && discovery.status !== "found" && discovery.supportLinks.length > 0 && <section>
+            <h3>Help links found on the site</h3>
+            <p className="helper">These links may help you continue. Their cancellation instructions have not been verified.</p>
+            <ul>{discovery.supportLinks.map((link) => <li key={link.url}><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}</ul>
+          </section>}
           <details className="disclosure">
-            <summary>Public cancellation guidance</summary>
-            <ol>
-              {result.steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            <p>{result.accessAfterCancellation}</p>
-            {result.notices.slice(1).map((note) => (
+            <summary>What this lookup can establish</summary>
+            {result.notices.map((note) => (
               <p key={note}>{note}</p>
             ))}
           </details>
-          <h3>Your payment details</h3>
+          <details className="disclosure">
+          <summary>Your payment details are still unknown</summary>
           <p className="helper">
             Public sources cannot verify the terms of your account.
           </p>
@@ -232,19 +279,9 @@ export default function Inspector({ userId }: { userId: string | null }) {
               </div>
             ))}
           </dl>
+          </details>
           <div className="actions">
-            {result.sources[0] && (
-              <a
-                className="btn primary"
-                href={result.sources[0].url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open {result.merchant}’s cancellation guide{" "}
-                <ExternalLink size={15} />
-              </a>
-            )}
-            {userId && (
+            {userId && result.mode !== "unavailable" && (
               <button
                 className="btn secondary"
                 disabled={!!busy || savedResult || loadingList}

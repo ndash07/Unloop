@@ -917,8 +917,24 @@ a.secondary:hover,
   max-width: 660px;
 }
 .lookup input {
-  font-size: 15px;
+  font-size: 16px;
 }
+.lookup-status {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 12px;
+}
+.lookup-status:empty { display: none; }
+.guidance-action { margin: 20px 0; }
+.cancellation-steps { max-width: 760px; margin-bottom: 24px; }
+.cancellation-steps ol { list-style: decimal; padding-left: 26px; }
+.cancellation-steps li { padding: 8px 0 8px 6px; line-height: 1.65; }
+.cancellation-steps a, .checked-pages a { color: var(--blue-dark); text-decoration: underline; }
+.cancellation-steps a svg { display: inline; vertical-align: middle; }
+.inspection-result { overflow-wrap: anywhere; }
+.checked-pages { list-style: none; padding: 0; }
+.checked-pages li { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 8px 0; }
+.disclosure + .disclosure { border-top: 0; }
 .result-top {
   gap: 10px;
   margin-bottom: 12px;
